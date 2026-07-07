@@ -1,0 +1,212 @@
+{
+  "app_name": "ExpensePro",
+  "personality": "2 Material You / Expressive (Productivity Variant)",
+  "personality_one_liner": "A highly capable, enterprise-grade reimbursement tool that uses tonal depth and refined structure to make financial tasks feel seamless and clear.",
+  "color": {
+    "light": {
+      "surface": "#F8F9FE",
+      "onSurface": "#171717",
+      "surfaceSecondary": "#FFFFFF",
+      "onSurfaceSecondary": "#171717",
+      "surfaceTertiary": "#EEF2FF",
+      "onSurfaceTertiary": "#3730A3",
+      "surfaceInverse": "#1E1B4B",
+      "onSurfaceInverse": "#FFFFFF",
+      "brand": "#4F46E5",
+      "brandPrimary": "#4F46E5",
+      "onBrandPrimary": "#FFFFFF",
+      "brandSecondary": "#818CF8",
+      "onBrandSecondary": "#1E1B4B",
+      "brandTertiary": "#E0E7FF",
+      "onBrandTertiary": "#3730A3",
+      "success": "#059669",
+      "onSuccess": "#FFFFFF",
+      "warning": "#D97706",
+      "onWarning": "#FFFFFF",
+      "error": "#DC2626",
+      "onError": "#FFFFFF",
+      "info": "#2563EB",
+      "onInfo": "#FFFFFF",
+      "border": "#E5E7EB",
+      "borderStrong": "#9CA3AF",
+      "divider": "#F3F4F6"
+    },
+    "dark": {
+      "surface": "#09090B",
+      "onSurface": "#FAFAFA",
+      "surfaceSecondary": "#18181B",
+      "onSurfaceSecondary": "#F4F4F5",
+      "surfaceTertiary": "#27272A",
+      "onSurfaceTertiary": "#E4E4E7",
+      "surfaceInverse": "#FAFAFA",
+      "onSurfaceInverse": "#09090B",
+      "brand": "#6366F1",
+      "brandPrimary": "#6366F1",
+      "onBrandPrimary": "#FFFFFF",
+      "brandSecondary": "#818CF8",
+      "onBrandSecondary": "#111827",
+      "brandTertiary": "#312E81",
+      "onBrandTertiary": "#E0E7FF",
+      "success": "#10B981",
+      "onSuccess": "#022C22",
+      "warning": "#F59E0B",
+      "onWarning": "#451A03",
+      "error": "#EF4444",
+      "onError": "#450A0A",
+      "info": "#3B82F6",
+      "onInfo": "#0F172A",
+      "border": "#27272A",
+      "borderStrong": "#52525B",
+      "divider": "#18181B"
+    }
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Geist",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Use modular padding. Avoid generic margins. Cards must have generous internal padding (lg/xl). Keep layout strictly structured.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": 0,
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use expo-blur over brandTertiary for Floating Action Buttons (FAB)",
+      "Apply glass effects to the bottom tab bar and sticky headers when content scrolls underneath",
+      "Use frosted glass on the bulk action bottom bar (Approve/Reject) in the Manager Approve Expenses screen"
+    ],
+    "dont's": [
+      "Do not use glass for individual data row cards or standard list items",
+      "Avoid glassmorphism on dense data tables or reports to ensure high readability"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Employee Dashboard",
+      "purpose": "Displays current month overview and recent expenses.",
+      "states": {
+        "loading": "Centered brand-colored spinner",
+        "empty": "Illustration of an empty receipt tray, 'No expenses logged this month', and an 'Add Expense' CTA",
+        "error": "Failed to load dashboard data. 'Retry' button."
+      },
+      "layout": "Hero card at the top (surfaceTertiary or brand primary gradient) displaying total expenses (₹) and status chips (Pending, Approved, Paid). Below, a list of 'Recent Expenses' in surfaceSecondary cards. Sticky FAB (+ icon) positioned bottom-right with blur for quick expense entry."
+    },
+    {
+      "name": "Add Expense",
+      "purpose": "Form to submit a new expense claim.",
+      "states": {
+        "loading": "Spinner on the Submit CTA",
+        "empty": "N/A",
+        "error": "Inline validation errors on fields; toast for submission failure."
+      },
+      "layout": "Single-column scrollable form. Fields: Amount (large typography), Date, Category (bottom sheet selector), Description. Large upload target for Receipt (dashed border, subtle brandTertiary background). 'Submit Expense' primary CTA sticky at the bottom inside KeyboardAvoidingView."
+    },
+    {
+      "name": "Manager Dashboard",
+      "purpose": "Analytics and team-wide expense overview.",
+      "states": {
+        "loading": "Skeleton loaders for stat cards and chart",
+        "empty": "N/A",
+        "error": "Failed to load analytics. 'Retry' button."
+      },
+      "layout": "Top row: 2-column grid of stat cards (Total Employees, Pending Expenses). Middle: Bar chart displaying monthly expenses. Bottom: Quick link rows to 'Pending Approvals' and 'Recent Settlements'."
+    },
+    {
+      "name": "Approve Expenses",
+      "purpose": "Bulk approve or reject employee expenses.",
+      "states": {
+        "loading": "Skeleton list rows",
+        "empty": "'All caught up! No pending expenses.' with a success checkmark illustration.",
+        "error": "Failed to load pending list. 'Retry' button."
+      },
+      "layout": "Sticky header with 'Select All' toggle. Scrollable list of expenses. Each row contains a left-aligned checkbox, employee avatar, expense amount, and category. When 1+ items are selected, a glassmorphic bottom bar slides in with 'Reject' (error tint) and 'Approve' (success tint) bulk actions."
+    },
+    {
+      "name": "Monthly Settlement",
+      "purpose": "Process payments for approved expenses per employee.",
+      "states": {
+        "loading": "Spinner",
+        "empty": "'No pending settlements.'",
+        "error": "Failed to load settlements. 'Retry' button."
+      },
+      "layout": "Grouped list by employee. Each card displays Employee Name, Phone Number, Total Approved Amount (₹), and a primary 'Pay' CTA. Tapping 'Pay' triggers the payment redirect flow."
+    },
+    {
+      "name": "Payment Redirect & Confirmation",
+      "purpose": "Simulate UPI transition and confirm payment completion.",
+      "states": {
+        "loading": "N/A",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Full-screen modal. Shows payment app logo (e.g., PhonePe transition). After redirect, displays a confirmation bottom sheet/dialog: 'Did you successfully complete the payment?' with 'Yes, Mark as Paid' (primary) and 'No' (secondary) buttons."
+    },
+    {
+      "name": "Admin Dashboard",
+      "purpose": "Manage system configurations and users.",
+      "states": {
+        "loading": "Skeleton grid",
+        "empty": "N/A",
+        "error": "Failed to load admin stats."
+      },
+      "layout": "4-stat grid at the top (Total Users, Managers, Departments, Expenses). Below, a menu list (Settings, Manage Employees, Settlement Config) using surfaceSecondary rows with right-chevrons."
+    }
+  ],
+  "images": {
+    "avatar_1": {
+      "url": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzcyUyMGVtcGxveWVlJTIwaGVhZHNob3QlMjBwcm9maWxlJTIwcGljdHVyZXxlbnwwfHx8fDE3ODM0MjAxMjR8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Professional employee headshot"
+    },
+    "avatar_2": {
+      "url": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzcyUyMGVtcGxveWVlJTIwaGVhZHNob3QlMjBwcm9maWxlJTIwcGljdHVyZXxlbnwwfHx8fDE3ODM0MjAxMjR8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Professional employee headshot"
+    },
+    "receipt_placeholder": {
+      "url": "https://images.unsplash.com/photo-1618069416986-eb1677ba3cc9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwxfHxyZWNlaXB0JTIwaW52b2ljZSUyMGRvY3VtZW50JTIwaWNvbnxlbnwwfHx8fDE3ODM0MjAxMjR8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Receipt placeholder image"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Adopt the 'Material You / Expressive (Productivity)' personality. Use tonal separation (e.g., surface, surfaceSecondary, surfaceTertiary) to create hierarchy instead of hard shadows.",
+    "Implement currency formatting strictly in INR (₹) as requested by the brief.",
+    "For the 'Approve Expenses' manager screen, ensure the bulk action bar uses glassmorphism and slides up smoothly when items are selected.",
+    "The primary action button (e.g., 'Submit Expense' or 'Pay') must be sticky at the bottom of the screen with a solid or glassmorphic background container to prevent overlap with scrolling content.",
+    "Use Phosphor icons consistently across all screens. Do not mix icon sets or weights.",
+    "Adhere to the exact color tokens mapped in the design system, ensuring accessibility (WCAG AA) for all text on colored surfaces. The status chips (Pending, Approved, Paid) should use a combination of surface and text colors that align with semantic meaning (Warning, Success, Info).",
+    "No emojis anywhere in the app UI."
+  ]
+}

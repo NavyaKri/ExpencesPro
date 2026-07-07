@@ -1,0 +1,43 @@
+{
+  "summary": "ExpensePro backend + Expo web preview tested end-to-end. Backend: 27/28 pytest tests pass. Frontend: All primary flows for Employee, Manager, and Admin work — login, dashboard, add expense, approvals (with checkbox multi-select + glassmorphic bulk-action bar), settlement (payment modal Yes/No), admin users + settings render correctly. Design is clean and mobile-friendly. Only real bug: POST /api/register-push returns HTTP 500 with placeholder EMERGENT_PUSH_KEY (spec requires it must NOT throw 500). No React Native deprecated packages detected.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/register-push",
+        "issue": "Returns HTTP 500 with placeholder key. Spec requires it must NOT throw 500 (should return 201 or {status:'pending'}). Root cause in server.py lines 955-956: when Emergent relay responds 401 the handler raises HTTPException(500). Fix: on 401 from relay, log warning and return {status:'pending', note:'push key not configured'} (same as the generic except branch below).",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/conftest.py",
+    "/app/backend/tests/test_expensepro_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix POST /api/register-push in /app/backend/server.py: when the Emergent push relay returns 401 (placeholder key), do NOT raise HTTPException(500). Instead return {\"status\":\"pending\",\"note\":\"push key not configured\"} so the client dev flow is non-blocking (spec requirement)."
+  ],
+  "critical_code_review_comments": [
+    "server.py register_push handler explicitly converts a provider 401 into 500, which contradicts the review-request contract ('placeholder key must NOT throw 500'). The catch-all except right below already returns a graceful pending response — the explicit 401→500 raise should be removed or converted to the pending response.",
+    "server.py is ~1096 lines. Consider splitting into modules (auth, expenses, settlement, admin, reports) once feature-set stabilises — file exceeds the 700-line guideline.",
+    "list_expenses uses regex on the 'date' string field with a caller-supplied 'month' — safe here because month is validated by split('-') implicitly, but adding a stricter regex/format check on `month` would harden the endpoint.",
+    "clean_doc uses in-place mutation and returns the same dict — currently harmless but easy to overlook when unit-testing."
+  ],
+  "updated_files": [
+    "/app/backend/tests/conftest.py (new)",
+    "/app/backend/tests/test_expensepro_api.py (new)"
+  ],
+  "success_rate": {"backend": "96% (27/28)", "frontend": "100% (all primary flows verified)"},
+  "seed_data_creation": "No new seed data created. Test suite creates & cleans up TEST_ prefixed expenses/users/departments during runs. Note: repeated runs will accumulate TEST_ department/user rows only if a test aborts mid-way; normal completion cleans up.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Only outstanding issue is the /api/register-push 500 with placeholder key. Reuse /app/backend/tests/test_expensepro_api.py — it covers auth, employee CRUD, manager approve/reject/bulk, settlement + duplicate-pay 400, admin CRUD + self-delete 400, role gating, serialization (_id excluded, enrichment). Frontend testIDs already good; login screen shows 4 demo cards with testID demo-login-<role>-<localpart>. To enter approvals-bulk mode, click [data-testid=\"checkbox-<expense_id>\"] (NOT the item body — that navigates to detail). Backend URL: EXPO_PUBLIC_BACKEND_URL from /app/frontend/.env.",
+  "rca_of_issue": "register-push 500: server.py::register_push forwards the call to Emergent's relay. When EMERGENT_PUSH_KEY is the placeholder default, the relay returns 401, and lines 955-956 explicitly raise HTTPException(500, 'EMERGENT_PUSH_KEY missing or invalid'). This bypasses the graceful except-branch that would have returned {status:'pending'}. Repro: `curl -X POST $BACKEND/api/register-push -H 'Content-Type: application/json' -d '{\"user_id\":\"usr_x\",\"platform\":\"ios\",\"device_token\":\"t\"}'` → 500. Mitigation: remove/soften the 401→500 raise and instead return the pending payload (same as the current generic except)."
+}
